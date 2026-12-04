@@ -36,14 +36,61 @@ from the plot summary:
 
 Where to find reader material, in this order:
 
-- **Goodreads most-saved quotes, page 1 only.** `https://www.goodreads.com/work/quotes/<legacyId>`
+- **Reddit, in Olga's own browser, signed in as her.** Authorised by her on 4 Dec 2026:
+  "use my browser, log in on Reddit and Goodreads, whatever you need to check the reviews of
+  real readers." This is now the FIRST stop, not a last resort, because it is the only place
+  the in-joke lives. Open the book's subreddit, sort Top / This year, and read the titles
+  before any post bodies: titles are where the fandom's own shorthand surfaces. `curl` to
+  reddit.com returns 403 and that block is to be respected, not worked around; the browser
+  is the sanctioned route because it is her real signed-in session.
+- **Goodreads most-saved quotes, in her browser.** `https://www.goodreads.com/work/quotes/<legacyId>`
   is sorted by how many readers saved each line. Page 1 is the fandom's collective memory.
-  Later pages are just text. Read page 1 as a human before counting anything.
+  Later pages are just text. Read page 1 as a human before counting anything. `curl` to
+  Goodreads returns an 8KB block page where every count is 0, which reads exactly like a real
+  absence. Never measure Goodreads from the shell.
 - **The book's Goodreads reviews** (capped at 30, but those 30 are the top-voted ones, which
   is exactly the signal I want).
 - **Shelf and tag names** readers invented for the book.
-- **Threads Olga pastes in.** Reddit must not be scraped around, so a pasted thread is the
-  only route to fandom vocabulary and it beats everything above when available.
+
+## Step 1b — The canon corpus, automated
+
+`python3 scripts/word_sources.py <wiki>` builds a book-specific corpus from a fandom wiki
+and ranks five-letter candidates. Run it to GENERATE, never to decide. It already applies
+every mechanical gate: in `dictionary.json`, never queued, never mapped, penalty counted,
+boilerplate dropped.
+
+What it is and why it exists: the novels are in copyright, so there is no legal full text
+anywhere. I checked on 4 Dec 2026 and the alternatives are dead ends. archive.org has no copy
+of any of these books (`advancedsearch` returns Wattpad archives and NASA reports). The
+Google Books API rate-limits to 429 and only ever returns blurbs. A fandom wiki is the
+fandom writing down what it thinks is worth recording, in prose, and `action=query&
+prop=revisions&rvslots=main` returns the whole wiki's wikitext in 50-page pages.
+
+**Two hard lessons already built into the script:**
+
+1. **Verify a wiki by its content, never by its name.** `empyrean.fandom.com` and
+   `the-empyrean.fandom.com` both resolve, and both are reality-TV wikis with nothing to do
+   with Fourth Wing. The script refuses to run on a wiki whose expected pages are missing.
+2. **Frequency generates garbage.** Raw counts rank OTHER, UNTIL, FOUND, SINCE and ALONG
+   first, which is precisely the failure this whole document was written to stop. The script
+   gates on a determiner test instead: how often the word follows "the", "a", "her", "his".
+   Things pass that test and verbs and adverbs do not, so the ranking becomes objects without
+   needing a part-of-speech library. Ranked output is by noun hits, not occurrences.
+
+Verified wikis, with the books they cover:
+
+| Wiki | Books |
+|---|---|
+| `acourtofthornsandroses` | ACOTAR, ACOMAF, ACOSF, ACOWAR |
+| `throneofglass` | Throne of Glass |
+| `bloodandash` | From Blood and Ash |
+| `crescentcity` | House of Earth and Blood |
+| `grishaverse` | Six of Crows |
+
+**No wiki exists** for Fourth Wing, Iron Flame, Zodiac Academy, One Dark Window, The Cruel
+Prince, The Bridge Kingdom, Phantasma, Quicksilver, Conform, Gild or The Serpent and the
+Wings of Night. Those books are browser-only, and Fourth Wing being on that list matters
+because it carries more days than anything else.
 
 Only after those four answers exist do I generate candidates. Candidates come from the
 answers. The corpus confirms them; it does not propose them.
@@ -133,6 +180,25 @@ A word is never judged alone. Check the finished week, not the slot.
   gap. Any change that touches a Thursday is checked against that chain first.
 
 ---
+
+## Her job is one word: yes or no
+
+Olga's instruction, 4 Dec 2026: "I cannot do this manually... I need you to provide good
+words as close as possible as a real reader, like me picking words from real books, opening
+books, and because I cannot do it... So I just have to approve or not."
+
+So the run is mine end to end. I do the sourcing, the browser passes, the measurement, the
+slot arithmetic and the week check, and I bring back a batch that is ready to ship. I never
+hand her a research task, a list to filter, a question I could have answered by opening a
+page, or a command to paste. If a candidate needs a count I do not have, I go and get it
+before showing her the row, or I leave the row out.
+
+What she sees is a batch of finished rows and nothing else. Each row is a day she can wave
+through. If I am unsure about one, it still gets a row, with the doubt named in its own
+column, because a labelled doubt she can overrule in a second beats a word I quietly dropped.
+
+**Default batch size: a fortnight.** Enough that she is not approving every other day,
+small enough that a bad call costs little.
 
 ## Output format, every time
 
