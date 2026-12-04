@@ -1,0 +1,6 @@
+{
+  "_comment": "Goodreads work ids are expensive to find: /book/show throttles after a few dozen requests, and search no longer server-renders results. Cache every id the moment it is confirmed. Quote pages (/work/quotes/<id>) keep working when book pages are throttled, so a cached id is worth more than the resolver.",
+  "_resolver": "/book/auto_complete?format=json&q=<title> -> first canonical hit -> /book/show/<bookId> -> match work/quotes/(\\d+)",
+  "fourth-wing": { "id": "96945623", "title": "Fourth Wing", "author": "Rebecca Yarros", "quotes": 690 },
+  "from-blood-and-ash": { "id": "78982151", "title": "From Blood and Ash", "author": "Jennifer L. Armentrout", "quotes": 240 }
+}
