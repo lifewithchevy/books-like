@@ -54,6 +54,18 @@ WIKIS = {
         "books": ["Six of Crows"],
         "verify": ["Ketterdam", "Adrik"],
     },
+    "the-folk-of-the-air": {
+        "books": ["The Cruel Prince"],
+        "verify": ["Annet", "Asha"],
+    },
+    "zodiac-academy": {
+        "books": ["Zodiac Academy"],
+        "verify": ["Alejandro Polaris", "Alpha Wolf"],
+    },
+    "alchemised": {
+        "books": ["Alchemised"],
+        "verify": ["Animancy", "Apollo Holdfast"],
+    },
 }
 
 # No wiki exists for these, so they stay on the browser route only.

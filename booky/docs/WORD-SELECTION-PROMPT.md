@@ -107,7 +107,25 @@ Each candidate faces three questions. A no on any one kills it.
   strange?** Those are the two shapes that work. Proven: THORN, GHOST, SIREN, REALM, CROWN,
   VENOM, WINGS, FANGS, HARPY, NYMPH, RELIC, RITES, OMENS, WRATH, GUILE, CODEX, SPICE, KNAVE.
 
-## Step 3 — Playability (MEASURED, non-negotiable)
+## Step 2b — Difficulty is NOT the priority. Accuracy to the book is.
+
+Olga, 4 Dec 2026: "The difficulty is not like a priority. Once in a while we can have
+difficult words to guess, but they have to be accurate to the book. They have to be really
+like a real reader pick up the word."
+
+This demotes step 3 from a gate to a label. The ranking order is now:
+
+1. Is it genuinely in this book, with a line to prove it?
+2. Would a reader recognise it as that book's word?
+3. Only then, what does it cost to play?
+
+A hard word that is unmistakably the book's own beats an easy word that could belong to any
+of them. BRUGH, MISER and CROOK are the shape to aim for: a reader of that book says "oh,
+that book" instantly, and a non-reader has to work. Never drop a candidate for being hard,
+and never pad a batch with easy generic nouns to keep the average win rate up. Report the
+penalty count on every row so she can see the cost, then let her choose.
+
+## Step 3 — Playability (MEASURED, a label now, not a gate)
 
 From 143 played days in PostHog project 443166, `booky_game_complete`. Baseline 89.3% win,
 4.12 guesses. Three properties each cost 5-7 points of win rate and they STACK:
@@ -138,7 +156,19 @@ up to 20 pages at ~30 per page. `legacyId` comes from the book page HTML via
 `/"legacyId":(\d+),"bestBook"/`. Never guess a legacyId; a guess returns zero quotes and
 reads as an absence.
 
-Two traps, both of which have burned me:
+**Resolve the book through `/book/auto_complete?format=json&q=<title>`, not the search page.**
+Found 4 Dec 2026 after the old route failed completely. Goodreads search is now a Next.js app:
+it server-renders no `tr[itemtype]` rows at all, so every selector in the old method matched
+nothing, and the first six results for "From Blood and Ash" were a study guide, a novel unit,
+two Rebind special editions and a "3D PRINTED PAGES" listing. The real book was not among
+them. The autocomplete endpoint returns clean canonical editions with the author attached and
+puts the right book first. From there, fetch `/book/show/<bookId>` and take the
+`work/quotes/(\d+)` link out of its HTML; that is the only work id that reliably has quotes.
+Reject any title matching study guide, novel unit, boxed/collection set, dramatized,
+companion, rebind, special edition or printed pages, and confirm the quotes page returns a
+non-zero `.quoteText` count before trusting an id.
+
+Two older traps, both of which have burned me:
 
 1. **Goodreads search returns study guides and summaries first.** Filter `tr[itemtype]` rows with
    `/study guide|summary|workbook|analysis|boxed|box set|trivia|conversation starters|unofficial|collection/i`
